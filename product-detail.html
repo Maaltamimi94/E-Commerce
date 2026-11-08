@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopNow - Product Details</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">ShopNow</div>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart</a>
+      <span id="auth-nav-slot"></span>
+    </nav>
+  </header>
+
+  <main style="max-width: 900px; margin: 40px auto; padding: 0 20px;">
+    <div id="detail" class="product-detail-card">
+      <p>Loading product details...</p>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const detailEl = document.getElementById("detail");
+      const params = new URLSearchParams(window.location.search);
+      const productId = params.get("id");
+
+      if (!productId || productId === "undefined") {
+        detailEl.innerHTML = `<p style="color: red;">Product ID missing.</p><a href="products.html" class="btn">Back</a>`;
+        return;
+      }
+
+      let response = await supabaseClient.from("products").select("*").eq("id", productId).maybeSingle();
+      if (!response.data) {
+        response = await supabaseClient.from("product").select("*").eq("id", productId).maybeSingle();
+      }
+      if (!response.data) {
+        response = await supabaseClient.from("product").select("*").eq("product_id", productId).maybeSingle();
+      }
+
+      const product = response.data;
+
+      if (!product) {
+        detailEl.innerHTML = `<p style="color: red;">Product not found.</p><a href="products.html" class="btn">Back</a>`;
+        return;
+      }
+
+      const pId = product.id || product.product_id;
+
+      detailEl.innerHTML = `
+        <div class="detail-layout">
+          <img src="${product.image_url || product.image || 'images/placeholder.png'}" alt="${product.name}" class="detail-img" />
+          <div class="detail-info">
+            <h2>${product.name}</h2>
+            <p class="detail-price">$${Number(product.price).toFixed(2)}</p>
+            <p>${product.description || "High quality product available at ShopNow."}</p>
+            <button class="btn" id="detail-add-btn">Add to Cart</button>
+            <a href="products.html" class="btn btn-secondary">Back to Products</a>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("detail-add-btn").addEventListener("click", () => {
+        const cart = getCart();
+        const existing = cart.find(item => item.id == pId);
+        if (existing) {
+          existing.quantity += 1;
+        } else {
+          cart.push({
+            id: pId,
+            name: product.name,
+            price: Number(product.price),
+            image: product.image_url || product.image || "",
+            quantity: 1
+          });
+        }
+        saveCart(cart);
+        alert(`${product.name} added to cart!`);
+      });
+    });
+  </script>
+</body>
+</html>

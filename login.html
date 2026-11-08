@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - ShopNow</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="logo">ShopNow</div>
+    <nav class="main-nav">
+  <a href="index.html">Home</a>
+  <a href="products.html">Products</a>
+  <a href="cart.html">Cart</a>
+  <a href="orders.html">My Orders</a>
+  <span id="auth-nav-slot"></span>
+</nav>
+  </header>
+
+  <main class="auth-container" style="max-width: 400px; margin: 50px auto; padding: 20px;">
+    <h2>Login to Your Account</h2>
+    <form id="login-form">
+      <div style="margin-bottom: 15px;">
+        <label for="email">Email:</label><br />
+        <input type="email" id="email" required style="width: 100%; padding: 8px;" />
+      </div>
+      <div style="margin-bottom: 15px;">
+        <label for="password">Password:</label><br />
+        <input type="password" id="password" required style="width: 100%; padding: 8px;" />
+      </div>
+      <button type="submit" class="btn" style="width: 100%; padding: 10px;">Login</button>
+    </form>
+    <p id="auth-msg" style="color: red; margin-top: 10px;"></p>
+    <p style="margin-top: 15px;">Don't have an account? <a href="register.html">Register here</a></p>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    const loginForm = document.getElementById("login-form");
+    const authMsg = document.getElementById("auth-msg");
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authMsg.textContent = "Signing in...";
+      authMsg.style.color = "black";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        authMsg.style.color = "red";
+        authMsg.textContent = error.message;
+      } else {
+        authMsg.style.color = "green";
+        authMsg.textContent = "Login successful! Redirecting...";
+        window.location.href = "products.html";
+      }
+    });
+  </script>
+</body>
+</html>

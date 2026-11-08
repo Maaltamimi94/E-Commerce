@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - ShopNow</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Supabase Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- استدعاء ملف app.js لضمان توفر supabaseClient و الدوال العامة -->
+    <script src="js/app.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">ShopNow Checkout</div>
+        <nav class="main-nav">
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="cart.html">Cart</a>
+        </nav>
+    </header>
+    <main style="max-width: 600px; margin: 40px auto; padding: 0 20px;">
+        <h2>Shipping Information</h2>
+        <form id="checkout-form" class="checkout-form">
+            <div style="margin-bottom: 15px;">
+                <label>Full Name:</label>
+                <input type="text" id="name" required style="width: 100%; padding: 8px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Address:</label>
+                <input type="text" id="address" required style="width: 100%; padding: 8px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Phone Number:</label>
+                <input type="tel" id="phone" required style="width: 100%; padding: 8px;">
+            </div>
+            <button type="submit" class="btn" style="width: 100%; padding: 10px;">
+                Place Order
+            </button>
+        </form>
+    </main>
+
+    <!-- Checkout JavaScript -->
+    <script src="js/checkout.js"></script>
+</body>
+</html>

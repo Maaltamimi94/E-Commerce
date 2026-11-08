@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - ShopNow</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Supabase Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/app.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">ShopNow</div>
+        <nav class="main-nav">
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="cart.html">Cart</a>
+            <a href="orders.html" style="font-weight: bold; text-decoration: underline;">My Orders</a>
+            <span id="auth-nav-slot"></span>
+        </nav>
+    </header>
+
+    <main style="max-width: 900px; margin: 40px auto; padding: 0 20px;">
+        <h2>My Order History & Status</h2>
+        <div id="orders-container" style="margin-top: 20px;">
+            <p>Loading your orders...</p>
+        </div>
+    </main>
+
+    <!-- Script to load orders -->
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const container = document.getElementById("orders-container");
+
+            // 1. التحقق من تسجيل الدخول
+            const { data: { user } } = await supabaseClient.auth.getUser();
+            if (!user) {
+                alert("Please log in first to view your orders.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            // 2. جلب طلبات المستخدم الحالي فقط (بناءً على RLS و customer_id)
+            const { data: orders, error } = await supabaseClient
+                .from("order")
+                .select("*")
+                .eq("customer_id", user.id)
+                .order("order_id", { ascending: false });
+
+            if (error) {
+                container.innerHTML = `<p style="color: red;">Error loading orders: ${error.message}</p>`;
+                return;
+            }
+
+            if (!orders || orders.length === 0) {
+                container.innerHTML = `<p>You have not placed any orders yet.</p>`;
+                return;
+            }
+
+            // 3. عرض الطلبات في واجهة المستخدم
+            container.innerHTML = orders.map(ord => `
+                <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h3 style="margin: 0; font-size: 1.2rem;">Order #${ord.order_id || ord.id}</h3>
+                        <span style="background: #e0f2fe; color: #0369a1; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.9rem;">
+                            Status: ${ord.status || 'Pending'}
+                        </span>
+                    </div>
+                    <p style="margin: 5px 0; color: #555;">Total Amount: <strong>AED ${Number(ord.total || ord.total_amount || 0).toFixed(2)}</strong></p>
+                    <div style="margin-top: 15px;">
+                        <a href="order-confirmation.html?id=${ord.order_id || ord.id}" class="btn" style="padding: 6px 14px; font-size: 0.9rem;">View Details & Items</a>
+                    </div>
+                </div>
+            `).join("");
+        });
+    </script>
+</body>
+</html>
+
+
+
