@@ -244,3 +244,81 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+// ========================
+// 5. البحث الذكي (Lab 9: Smart Product Search)
+// ========================
+function scoreProduct(product, queryWords) {
+  const categoryName = product.category?.category_name || product.category || "";
+  const text = `${product.name} ${product.description || ""} ${categoryName}`.toLowerCase();
+  let score = 0;
+  queryWords.forEach(word => {
+    if (text.includes(word)) score += 1;
+  });
+  return score;
+}
+
+function extractMaxPrice(query) {
+  const match = query.match(/under\s+(\d+)|below\s+(\d+)/i);
+  if (!match) return null;
+  return Number(match[1] || match[2]);
+}
+
+function smartSearch(query, products) {
+  const maxPrice = extractMaxPrice(query);
+  let candidates = maxPrice ? products.filter(p => Number(p.price) <= maxPrice) : products;
+
+  // إزالة كلمات السعر (under / below والأرقام) من كلمات البحث النصي حتى لا تؤثر على التقييم
+  const cleanQuery = query.replace(/under\s+\d+|below\s+\d+/gi, "").trim();
+  const queryWords = cleanQuery.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+
+  // في حال كتب المستخدم السعر فقط مثل "under 500" بدون اسم منتج
+  if (queryWords.length === 0 && maxPrice) {
+    return candidates.slice(0, 5);
+  }
+
+  return candidates
+    .map(p => ({ product: p, score: scoreProduct(p, queryWords) }))
+    .filter(r => r.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5)
+    .map(r => r.product);
+}
+
+// ربط مربع البحث الذكي بالواجهة
+document.addEventListener("DOMContentLoaded", () => {
+  const smartInput = document.getElementById("smart-search");
+  const resultsDiv = document.getElementById("smart-results");
+
+  if (smartInput && resultsDiv) {
+    smartInput.addEventListener("input", async (e) => {
+      const query = e.target.value.trim();
+      if (query.length < 3) {
+        resultsDiv.innerHTML = "";
+        return;
+      }
+
+      // جلب المنتجات مع اسم الفئة (Category) لضمان دقة البحث
+      const { data: products, error } = await supabaseClient
+        .from("product")
+        .select("*, category(category_name)");
+
+      if (error || !products) {
+        resultsDiv.innerHTML = "<p style='color:red;'>Error searching products.</p>";
+        return;
+      }
+
+      const matches = smartSearch(query, products);
+
+      resultsDiv.innerHTML = matches.length
+        ? matches.map(p => {
+            const pId = p.product_id || p.id;
+            return `<p style="margin: 5px 0; padding: 8px; background: #fff; border-radius: 4px; border: 1px solid #e2e8f0;">
+                      <a href="product-detail.html?id=${pId}" style="font-weight: bold; color: #2563eb; text-decoration: none;">${p.name}</a> 
+                      — AED ${Number(p.price).toFixed(2)}
+                    </p>`;
+          }).join("")
+        : "<p style='color: #64748b;'>No matches. Try different words.</p>";
+    });
+  }
+});

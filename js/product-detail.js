@@ -20,7 +20,7 @@ async function loadProduct() {
   document.getElementById("detail").innerHTML = `
     <h2>${product.name}</h2>
     <p>${product.description}</p>
-    <p>AED ${product.price}</p>
+    <p>a ${product.price}</p>
     <p>Category: ${product.category.category_name}</p>`;
 }
 loadProduct();
